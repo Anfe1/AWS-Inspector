@@ -2,7 +2,7 @@ import boto3
 from botocore.exceptions import ClientError
 
 from src.inspectors import ACTIVE_AUDIT_LOG
-from src.inspectors.s3.s3_inspector import check_s3_bucket_public_status
+from src.inspectors.s3.s3_inspector import check_bucket_policy_status
 
 def run_audit():
 
@@ -28,7 +28,7 @@ def run_audit():
 
             bucket_name = bucket['Name']
 
-            s3_results = check_s3_bucket_public_status(bucket_name)
+            s3_results = check_bucket_policy_status(s3_client, bucket_name)
 
 
 

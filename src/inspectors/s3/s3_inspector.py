@@ -4,32 +4,36 @@ from botocore.exceptions import ClientError
 #TODO: Finish logging system
 #TODO: Refactor function for better use, testing, tracking
 
-def check_s3_bucket_public_status(s3_client, bucket_name: str) -> dict:
-
+def check_bucket_policy_status(s3_client, bucket_name: str) -> dict:
     print(f"\nAnalyzing bucket: {bucket_name}")
-
-    # Check Bucket Policy
     print("|---------Initiating Bucket Policy Check---------|")
+
     try:
-        # Retrieve the bucket policy and checks if the policy is public
         policy_status = s3_client.get_bucket_policy_status(Bucket=bucket_name)
-        is_policy_public = policy_status.get('PolicyStatus', {}).get('IsPublic', False)
+        is_policy_public = policy_status.get("PolicyStatus", {}).get("IsPublic", False)
 
-        return {"check": "public_status",
-                "is_policy_public": is_policy_public,
-                "details": "Bucket is public" if is_policy_public else "Bucket is private"}
+        print(is_policy_public)
+        return {
+            "check": "public_status",
+            "is_policy_public": is_policy_public,
+            "details": "Bucket policy is public" if is_policy_public else "Bucket policy is private",
+        }
 
-    # Error handling for policy
     except ClientError as e:
-        if e.response['Error']['Code'] == 'NoSuchBucketPolicy':
+        error_code = e.response["Error"]["Code"]
+        if error_code == "NoSuchBucketPolicy":
+            return {
+                "check": "public_status",
+                "is_policy_public": False,
+                "details": "No bucket policy attached",
+            }
 
-            return {"check": "public_status",
-                    "details": f"No bucket policy found. Error: {e.response['Error']['Code']} "}
+        return {
+            "check": "public_status",
+            "is_policy_public": None,
+            "details": f"API error ({error_code}): {e.response['Error']['Message']}",
+        }
 
-        else:
-
-            return {"check": "public_status",
-                    "details": f"An error occurred: {e}"}
 
 def check_s3_bucket_acl(s3_client, bucket_name: str) -> dict:
 
