@@ -2,7 +2,7 @@ import boto3
 from botocore.exceptions import ClientError
 
 from src.inspectors import ACTIVE_AUDIT_LOG
-from src.inspectors.s3.s3_inspector import check_bucket_policy_status
+from src.inspectors.s3.s3_inspector import check_bucket_policy_status, check_bucket_acl
 
 def run_audit():
 
@@ -28,7 +28,9 @@ def run_audit():
 
             bucket_name = bucket['Name']
 
-            s3_results = check_bucket_policy_status(s3_client, bucket_name)
+            policy_status_results = check_bucket_policy_status(s3_client, bucket_name)
+            acl_status_results = check_bucket_acl(s3_client, bucket_name)
+
 
 
 
@@ -42,10 +44,11 @@ def run_audit():
 
 
     # Results logs
-    ACTIVE_AUDIT_LOG.extend([s3_results])
+    ACTIVE_AUDIT_LOG.extend([policy_status_results, acl_status_results])
 
     #TODO: Create a detailed report
-    print("\--------- Report ---------")
+
+    #Logging
     for log in ACTIVE_AUDIT_LOG:
         print(f"[{log}]")
 

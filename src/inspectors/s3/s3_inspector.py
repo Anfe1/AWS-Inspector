@@ -4,15 +4,17 @@ from botocore.exceptions import ClientError
 #TODO: Finish logging system
 #TODO: Refactor function for better use, testing, tracking
 
+# Check the bucket policy status
 def check_bucket_policy_status(s3_client, bucket_name: str) -> dict:
     print(f"\nAnalyzing bucket: {bucket_name}")
     print("|---------Initiating Bucket Policy Check---------|")
 
     try:
         policy_status = s3_client.get_bucket_policy_status(Bucket=bucket_name)
+        print(policy_status)
         is_policy_public = policy_status.get("PolicyStatus", {}).get("IsPublic", False)
 
-        print(is_policy_public)
+
         return {
             "check": "public_status",
             "is_policy_public": is_policy_public,
@@ -34,8 +36,8 @@ def check_bucket_policy_status(s3_client, bucket_name: str) -> dict:
             "details": f"API error ({error_code}): {e.response['Error']['Message']}",
         }
 
-
-def check_s3_bucket_acl(s3_client, bucket_name: str) -> dict:
+# Check bucket ACL's
+def check_bucket_acl(s3_client, bucket_name: str) -> dict:
 
     # Check Bucket ACLs
     is_acl_public = False
@@ -50,18 +52,22 @@ def check_s3_bucket_acl(s3_client, bucket_name: str) -> dict:
 
             if grantee.get('Type') == 'Group' and grantee.get('URI') in [
                 'http://acs.amazonaws.com/groups/global/AllUsers',
-                'http://amazonaws.com'
+                'http://acs.amazonaws.com/groups/global/AuthenticatedUsers'
             ]:
                 is_acl_public = True
 
-                return {"check": "Bucket ACLs",
-                        "is_acl_public": is_acl_public,
-                        "details": "Bucket has ALCs enabled." if is_acl_public else "Bucket has ACLs disabled."}
+        return {
+                "check": "Bucket ACLs",
+                "is_acl_public": is_acl_public,
+                "details": "Bucket has public ALCs enabled." if is_acl_public else "Bucket has public ACLs disabled."
+        }
 
     except ClientError as e:
 
-        return {"check": "public_status",
-                "details": f"An error occurred: {e}"}
+        return {
+            "check": "public_status",
+                "details": f"An error occurred: {e}"
+        }
 
 
 def check_s3_bucket_bpa_configuration(s3_client, bucket_name: str) -> dict:
