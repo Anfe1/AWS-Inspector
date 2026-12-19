@@ -1,1 +1,1 @@
-from .s3_inspector import check_bucket_policy_status, check_bucket_acl
+from .s3_inspector import check_bucket_policy_status, check_bucket_acl, check_bucket_bpa_configuration

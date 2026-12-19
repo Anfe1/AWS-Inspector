@@ -70,7 +70,7 @@ def check_bucket_acl(s3_client, bucket_name: str) -> dict:
         }
 
 
-def check_s3_bucket_bpa_configuration(s3_client, bucket_name: str) -> dict:
+def check_bucket_bpa_configuration(s3_client, bucket_name: str) -> dict:
 
     # Check Block Public Access
     bpa_blocks_acls = False
