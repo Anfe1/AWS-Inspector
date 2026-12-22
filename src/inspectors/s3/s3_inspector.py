@@ -103,7 +103,7 @@ def check_bucket_bpa_configuration(s3_client, bucket_name: str) -> dict:
             return {"check": "BPA Configuration",
                     "details": f"An error occurred: {e}"}
 
-def check_s3_bucket_encryption(s3_client, bucket_name: str) -> dict:
+def check_bucket_encryption(s3_client, bucket_name: str) -> dict:
 
     # Check Encryption configuration
     try:
@@ -124,7 +124,7 @@ def check_s3_bucket_encryption(s3_client, bucket_name: str) -> dict:
         return {"check": "Bucket Encryption",
                 "has_algorithm": algorithm,
                 "has_kms": kms_key,
-                "details": "Bucket algorith and KMS."}
+                "details": "Bucket has a default encryption algorithm or KMS."}
 
     except ClientError as e:
 
