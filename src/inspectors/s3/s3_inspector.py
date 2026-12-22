@@ -142,7 +142,7 @@ def check_bucket_encryption(s3_client, bucket_name: str) -> dict:
             }
 
 
-def check_s3_bucket_logging(s3_client, bucket_name: str) -> dict:
+def check_bucket_logging(s3_client, bucket_name: str) -> dict:
 
     # Check Bucket Logging
     try:
