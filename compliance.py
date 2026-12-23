@@ -25,7 +25,6 @@ def run_audit():
             print("No buckets found.")
             return
 
-        #TODO: Call in inspector functions
         for bucket in buckets:
 
             bucket_name = bucket['Name']
@@ -41,11 +40,6 @@ def run_audit():
     except ClientError as e:
         print(f"Error listing buckets: {e}")
         return
-
-    if not buckets:
-        print("No S3 buckets found.")
-        return
-
 
     # Results logs
     ACTIVE_AUDIT_LOG.extend([policy_status_results, acl_status_results, check_bpa_config_results, check_bucket_encryption_results, check_bucket_logging_results])
